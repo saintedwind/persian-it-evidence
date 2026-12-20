@@ -9,11 +9,21 @@ from evidence import Index, ROOT
 def regressions(report):
     """Preserve every successful v0.2 case; allow known failures to improve."""
     baseline = json.loads((ROOT / 'data/regression-baseline.json').read_text(encoding='utf-8'))
-    current = {row['id']: row for row in report['cases']}
     errors = []
-    for case_id, source in baseline['accepted'].items():
+    current = {}
+    for row in report['cases']:
+        case_id = row['id']
+        if case_id in current:
+            errors.append(f'{case_id}: duplicate evaluation case')
+        current[case_id] = row
+    accepted = baseline['accepted']
+    for case_id, source in (accepted | baseline['known_failures']).items():
         row = current.get(case_id)
-        if row is None or row['returned'] != source:
+        if row is None:
+            errors.append(f'{case_id}: missing evaluation case')
+        elif row['expected'] != source:
+            errors.append(f'{case_id}: expected source/abstention changed')
+        elif case_id in accepted and row['returned'] != source:
             errors.append(f'{case_id}: previously accepted source/abstention regressed')
     if report['metrics']['restricted_document_leaks']:
         errors.append('restricted document appeared in public retrieval')

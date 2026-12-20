@@ -1,5 +1,6 @@
 {
   "description": "Frozen successful cases from measured v0.2. Known failures q17/q18 remain in evaluation, not hidden or tuned away. Not an independent holdout.",
+  "known_failures": {"q17": "IT-004", "q18": "IT-006"},
   "accepted": {
     "q01": "IT-001",
     "q02": "IT-002",
