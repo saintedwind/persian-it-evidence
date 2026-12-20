@@ -35,3 +35,23 @@ class RegressionGateTests(unittest.TestCase):
         report = copy.deepcopy(self.report)
         report['metrics']['restricted_document_leaks'] = 1
         self.assertTrue(regressions(report))
+
+    def test_known_failures_must_remain_in_the_sample(self):
+        for case_id in ('q17', 'q18'):
+            with self.subTest(case_id=case_id):
+                report = copy.deepcopy(self.report)
+                report['cases'] = [r for r in report['cases'] if r['id'] != case_id]
+                self.assertTrue(regressions(report))
+
+    def test_duplicate_cannot_hide_a_regression(self):
+        report = copy.deepcopy(self.report)
+        row = report['cases'][0]
+        report['cases'].insert(0, {**row, 'returned': None})
+        self.assertTrue(regressions(report))
+
+    def test_expected_source_cannot_be_relabelled(self):
+        for case_id in ('q01', 'q17', 'q19'):
+            with self.subTest(case_id=case_id):
+                report = copy.deepcopy(self.report)
+                next(r for r in report['cases'] if r['id'] == case_id)['expected'] = 'IT-012'
+                self.assertTrue(regressions(report))
